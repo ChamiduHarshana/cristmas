@@ -1,0 +1,6 @@
+{
+  "name": "Instant 3D Christmas AR Surprise",
+  "description": "Create and share instant 3D and camera AR Christmas surprises with custom wishes, voice notes, photos, and secret gifts.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

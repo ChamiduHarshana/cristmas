@@ -1,0 +1,319 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-canvas: #050814;
+    --bg-panel: rgba(12, 20, 42, 0.64);
+    --bg-panel-soft: rgba(14, 24, 50, 0.56);
+    --bg-control: rgba(255, 255, 255, 0.08);
+    --border-glass: rgba(255, 255, 255, 0.16);
+    --border-glass-strong: rgba(186, 230, 253, 0.45);
+    --specular-top: inset 0 1px 1px rgba(255, 255, 255, 0.18),
+      inset 1px 0 0 rgba(255, 255, 255, 0.08);
+
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+
+    --holly-red: #ff5a5f;
+    --ice-blue: #7dd3fc;
+    --fairy-gold: #fbbf24;
+    --snow-white: #e0f2fe;
+    --pine-green: #34d399;
+
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Multi-layered spatial frosted glassmorphism (visionOS optics + RainyFocus nocturnal warmth) */
+.rf-glass-panel {
+  background: linear-gradient(155deg, rgba(16, 26, 52, 0.68), rgba(7, 12, 26, 0.78));
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--specular-top), 0 24px 60px rgba(2, 6, 18, 0.62);
+}
+
+.rf-glass-pill {
+  background: linear-gradient(160deg, rgba(15, 25, 50, 0.66), rgba(8, 13, 28, 0.76));
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--specular-top), 0 14px 36px rgba(2, 6, 18, 0.56);
+}
+
+.rf-control-btn {
+  background: var(--bg-control);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: var(--text-primary);
+  touch-action: manipulation;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.rf-control-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: var(--border-glass-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 18px rgba(2, 6, 18, 0.32);
+}
+
+.rf-control-btn:active {
+  transform: scale(0.95);
+}
+
+.rf-control-btn:focus-visible,
+.rf-slider:focus-visible,
+.rf-input:focus-visible,
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--ice-blue);
+  outline-offset: 2px;
+}
+
+/* Luminous specular shimmer sweep on primary CTA & active optical cards */
+.rf-cta-luminous {
+  position: relative;
+  overflow: hidden;
+  touch-action: manipulation;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.25s ease,
+    filter 0.2s ease;
+}
+
+.rf-cta-luminous::after {
+  content: "";
+  position: absolute;
+  inset: -40% -20%;
+  width: 45%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.08) 38%,
+    rgba(255, 255, 255, 0.42) 50%,
+    rgba(255, 255, 255, 0.08) 62%,
+    transparent 100%
+  );
+  transform: translateX(-160%) skewX(-18deg);
+  pointer-events: none;
+  animation: rfSpecularSweep 5.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.rf-cta-luminous:hover {
+  transform: translateY(-1px) scale(1.012);
+  filter: brightness(1.05);
+}
+
+.rf-cta-luminous:active {
+  transform: scale(0.975);
+}
+
+@keyframes rfSpecularSweep {
+  0%,
+  55% {
+    transform: translateX(-160%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(340%) skewX(-18deg);
+  }
+}
+
+/* Smooth spatial modal entrance */
+.rf-modal-enter {
+  animation: rfModalEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes rfModalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Safe-area inset utilities for notched mobile displays */
+.rf-hud-safe {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  padding-left: max(0.75rem, env(safe-area-inset-left));
+  padding-right: max(0.75rem, env(safe-area-inset-right));
+}
+
+/* Thin CSS-only fairy lights strand under header (pointer-events: none, zero layout shift) */
+.rf-fairy-strand {
+  position: relative;
+}
+
+.rf-fairy-strand::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(148, 163, 184, 0.22) 8%,
+    rgba(148, 163, 184, 0.22) 92%,
+    transparent
+  );
+}
+
+.rf-fairy-strand::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 10px;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 18px 4px, #fbbf24 0 2px, rgba(251, 191, 36, 0.35) 3px, transparent 5px),
+    radial-gradient(circle at 54px 6px, #ff5a5f 0 2px, rgba(255, 90, 95, 0.35) 3px, transparent 5px),
+    radial-gradient(circle at 90px 4px, #7dd3fc 0 2px, rgba(125, 211, 252, 0.35) 3px, transparent 5px),
+    radial-gradient(circle at 126px 6px, #34d399 0 2px, rgba(52, 211, 153, 0.35) 3px, transparent 5px);
+  background-size: 144px 10px;
+  background-repeat: repeat-x;
+  opacity: 0.88;
+  animation: rfFairyTwinkle 4.2s ease-in-out infinite;
+}
+
+@keyframes rfFairyTwinkle {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Gentle floating drift for preview lanterns */
+@keyframes rfLanternFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.rf-lantern-float {
+  animation: rfLanternFloat 4.8s ease-in-out infinite;
+}
+
+/* Audio equalizer bars */
+.rf-eq-bar {
+  width: 2.5px;
+  border-radius: 999px;
+  background: linear-gradient(to top, var(--holly-red), var(--ice-blue));
+  height: 5px;
+}
+
+.rf-is-playing .rf-eq-1 {
+  animation: rfEqDance 0.85s ease-in-out infinite;
+}
+.rf-is-playing .rf-eq-2 {
+  animation: rfEqDance 0.72s ease-in-out 0.18s infinite;
+}
+.rf-is-playing .rf-eq-3 {
+  animation: rfEqDance 0.94s ease-in-out 0.34s infinite;
+}
+.rf-is-playing .rf-eq-4 {
+  animation: rfEqDance 0.78s ease-in-out 0.12s infinite;
+}
+
+@keyframes rfEqDance {
+  0%,
+  100% {
+    height: 4px;
+    opacity: 0.72;
+  }
+  50% {
+    height: 14px;
+    opacity: 1;
+  }
+}
+
+/* Volume slider */
+.rf-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--holly-red) 0%,
+    var(--ice-blue) var(--vol-fill, 30%),
+    rgba(255, 255, 255, 0.16) var(--vol-fill, 30%),
+    rgba(255, 255, 255, 0.16) 100%
+  );
+  cursor: pointer;
+}
+
+.rf-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid var(--ice-blue);
+  box-shadow: 0 0 10px rgba(125, 211, 252, 0.55);
+}
+
+.rf-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid var(--ice-blue);
+  box-shadow: 0 0 10px rgba(125, 211, 252, 0.55);
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

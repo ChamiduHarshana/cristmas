@@ -1,0 +1,114 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all unspecified reads/writes
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 4 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidSurprise(data) {
+      return data.keys().hasAll([
+          'creatorUid',
+          'senderName',
+          'recipientName',
+          'sceneType',
+          'wishMessage',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'creatorUid',
+          'senderName',
+          'recipientName',
+          'sceneType',
+          'wishMessage',
+          'secretNote',
+          'photoUrl',
+          'audioUrl',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.creatorUid is string
+        && data.creatorUid.size() >= 1
+        && data.creatorUid.size() <= 128
+        && data.creatorUid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.senderName is string
+        && data.senderName.size() >= 1
+        && data.senderName.size() <= 80
+        && data.recipientName is string
+        && data.recipientName.size() >= 1
+        && data.recipientName.size() <= 80
+        && data.sceneType is string
+        && data.sceneType in ['tree', 'gift', 'snowglobe']
+        && data.wishMessage is string
+        && data.wishMessage.size() >= 1
+        && data.wishMessage.size() <= 1500
+        && (!('secretNote' in data) || (data.secretNote is string && data.secretNote.size() <= 500))
+        && (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 350000))
+        && (!('audioUrl' in data) || (data.audioUrl is string && data.audioUrl.size() <= 450000))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Surprises collection:
+    // - Public single-doc GET so recipients can open shared links (?id=...) without logging in
+    // - Owner-only LIST so users can only query their own "My Sent Surprises"
+    // - Authenticated, verified owner-only CREATE, UPDATE, DELETE
+    match /surprises/{surpriseId} {
+      allow get: if isValidId(surpriseId);
+
+      allow list: if isSignedIn() && existing().creatorUid == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(surpriseId)
+        && isValidSurprise(incoming())
+        && incoming().creatorUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(surpriseId)
+        && isValidSurprise(incoming())
+        && existing().creatorUid == request.auth.uid
+        && incoming().creatorUid == existing().creatorUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'senderName',
+          'recipientName',
+          'sceneType',
+          'wishMessage',
+          'secretNote',
+          'photoUrl',
+          'audioUrl',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser()
+        && isValidId(surpriseId)
+        && existing().creatorUid == request.auth.uid;
+    }
+  }
+}
